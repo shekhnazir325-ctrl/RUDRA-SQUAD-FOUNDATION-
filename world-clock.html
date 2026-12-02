@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09152b">
+  <meta name="description" content="A live digital clock for cities and time zones around the world.">
+  <title>World Clock | Rudra Squad Foundation</title>
+  <style>
+    :root{color-scheme:dark;--navy:#09152b;--panel:#111f3b;--gold:#d8a847;--gold-light:#f1c96a;--cream:#f7f2e8;--muted:#aab4c8;--line:rgba(241,201,106,.2)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#26365a 0,transparent 58%),var(--navy);color:var(--cream);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{width:min(1060px,calc(100% - 32px));margin:auto;padding:34px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:58px}.brand{display:flex;align-items:center;gap:12px;color:var(--cream);text-decoration:none}.mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold-light);font-weight:800;font-size:13px}.brand strong{display:block;font-size:13px;letter-spacing:.14em}.brand small{display:block;color:var(--gold-light);letter-spacing:.2em;font-size:10px;margin-top:3px}.back{color:var(--muted);text-decoration:none;font-size:14px}.back:hover{color:var(--gold-light)}
+    .intro{text-align:center;margin:0 auto 34px}.eyebrow{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-light)}h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:500;line-height:1.04;margin:14px 0}.intro p{color:var(--muted);margin:0;font-size:15px}
+    .toolbar{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 22px}.toolbar label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}select,button{font:inherit;color:var(--cream);background:#111f3b;border:1px solid var(--line);border-radius:10px;padding:11px 14px}select{min-width:min(330px,80vw)}button{cursor:pointer;transition:.2s}button:hover{border-color:var(--gold);color:var(--gold-light)}button:focus-visible,select:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}.clock{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018)),var(--panel);border:1px solid var(--line);border-radius:16px;padding:23px 22px 20px;min-height:175px;box-shadow:0 12px 35px #0002}.clock:before{content:"";position:absolute;width:140px;height:140px;border:1px solid rgba(216,168,71,.1);border-radius:50%;right:-65px;top:-75px}.clock-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.city{font-size:18px;font-weight:650}.zone{font-size:12px;color:var(--muted);margin-top:5px}.remove{padding:3px 8px;border:0;background:transparent;color:#9aa6bc;font-size:20px;line-height:1}.time{font-variant-numeric:tabular-nums;letter-spacing:-.045em;font-size:clamp(37px,7vw,52px);font-weight:600;margin:22px 0 5px;color:var(--cream)}.date{color:var(--gold-light);font-size:13px}.empty{grid-column:1/-1;text-align:center;padding:35px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.footer{text-align:center;color:#8e9ab0;font-size:12px;margin-top:35px}.footer a{color:var(--gold-light);text-decoration:none}
+    @media(max-width:520px){.wrap{padding-top:22px}.top{margin-bottom:42px}.clock{min-height:160px}.toolbar{gap:9px}.toolbar button{padding:10px 12px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <a class="brand" href="./" aria-label="Rudra Squad Foundation home"><span class="mark" aria-hidden="true">रुद्रा</span><span><strong>RUDRA SQUAD</strong><small>FOUNDATION</small></span></a>
+      <a class="back" href="./">← Back to website</a>
+    </header>
+    <section class="intro" aria-labelledby="page-title">
+      <span class="eyebrow">Time, everywhere</span>
+      <h1 id="page-title">World Clock</h1>
+      <p>Current local time in cities around the world.</p>
+    </section>
+    <div class="toolbar" aria-label="Clock options">
+      <label for="zone-select">Add a city or time zone</label>
+      <select id="zone-select"><option value="">Add a city or time zone…</option></select>
+      <button id="format-toggle" type="button" aria-pressed="false">Use 24-hour time</button>
+    </div>
+    <section class="grid" id="clocks" aria-label="World clocks" aria-live="polite"></section>
+    <footer class="footer">Time zones adjust automatically for daylight saving time. <a href="./">Rudra Squad Foundation</a></footer>
+  </main>
+  <script>
+    (() => {
+      const available = [
+        { city: 'New Delhi', zone: 'Asia/Kolkata' },
+        { city: 'London', zone: 'Europe/London' },
+        { city: 'New York', zone: 'America/New_York' },
+        { city: 'Los Angeles', zone: 'America/Los_Angeles' },
+        { city: 'Dubai', zone: 'Asia/Dubai' },
+        { city: 'Singapore', zone: 'Asia/Singapore' },
+        { city: 'Tokyo', zone: 'Asia/Tokyo' },
+        { city: 'Sydney', zone: 'Australia/Sydney' },
+        { city: 'Paris', zone: 'Europe/Paris' },
+        { city: 'Toronto', zone: 'America/Toronto' },
+        { city: 'Auckland', zone: 'Pacific/Auckland' },
+        { city: 'Bangkok', zone: 'Asia/Bangkok' },
+        { city: 'Honolulu', zone: 'Pacific/Honolulu' },
+        { city: 'Cairo', zone: 'Africa/Cairo' },
+        { city: 'São Paulo', zone: 'America/Sao_Paulo' }
+      ];
+      const grid = document.getElementById('clocks');
+      const selector = document.getElementById('zone-select');
+      const formatButton = document.getElementById('format-toggle');
+      let use24Hour = false;
+      let selected = ['Asia/Kolkata', 'Europe/London', 'America/New_York', 'Asia/Tokyo'];
+
+      available.forEach(({ city, zone }) => {
+        const option = document.createElement('option');
+        option.value = zone;
+        option.textContent = `${city} — ${zone.replaceAll('_', ' ')}`;
+        selector.append(option);
+      });
+
+      function render() {
+        grid.replaceChildren();
+        if (!selected.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty';
+          empty.textContent = 'No clocks yet — choose a city above to add one.';
+          grid.append(empty);
+        }
+        selected.forEach((zone) => {
+          const city = available.find((item) => item.zone === zone)?.city || zone.split('/').pop().replaceAll('_', ' ');
+          const card = document.createElement('article');
+          card.className = 'clock';
+          card.dataset.zone = zone;
+          const head = document.createElement('div');
+          head.className = 'clock-head';
+          const details = document.createElement('div');
+          const cityName = document.createElement('div');
+          cityName.className = 'city';
+          cityName.textContent = city;
+          const zoneName = document.createElement('div');
+          zoneName.className = 'zone';
+          zoneName.textContent = zone.replaceAll('_', ' ');
+          details.append(cityName, zoneName);
+          const remove = document.createElement('button');
+          remove.className = 'remove';
+          remove.type = 'button';
+          remove.setAttribute('aria-label', `Remove ${city} clock`);
+          remove.textContent = '×';
+          remove.addEventListener('click', () => {
+            selected = selected.filter((item) => item !== zone);
+            render();
+          });
+          const time = document.createElement('div');
+          time.className = 'time';
+          time.setAttribute('aria-label', `Current time in ${city}`);
+          const date = document.createElement('div');
+          date.className = 'date';
+          head.append(details, remove);
+          card.append(head, time, date);
+          grid.append(card);
+        });
+        updateTimes();
+        [...selector.options].forEach((option) => {
+          if (option.value) option.disabled = selected.includes(option.value);
+        });
+      }
+
+      function updateTimes() {
+        const now = new Date();
+        grid.querySelectorAll('.clock').forEach((card) => {
+          const zone = card.dataset.zone;
+          const time = card.querySelector('.time');
+          const date = card.querySelector('.date');
+          time.textContent = new Intl.DateTimeFormat(undefined, {
+            timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: !use24Hour
+          }).format(now);
+          date.textContent = new Intl.DateTimeFormat(undefined, {
+            timeZone: zone, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+          }).format(now);
+        });
+      }
+
+      selector.addEventListener('change', () => {
+        if (selector.value && !selected.includes(selector.value)) selected.push(selector.value);
+        selector.value = '';
+        render();
+      });
+      formatButton.addEventListener('click', () => {
+        use24Hour = !use24Hour;
+        formatButton.textContent = use24Hour ? 'Use 12-hour time' : 'Use 24-hour time';
+        formatButton.setAttribute('aria-pressed', String(use24Hour));
+        updateTimes();
+      });
+      render();
+      window.setInterval(updateTimes, 1000);
+    })();
+  </script>
+</body>
+</html>
